@@ -1,0 +1,411 @@
+{
+  "source_filename": "vidssave.com Pot Holes video on Mumbai Ahmedabad Highway #mumbai #ahmedabad #potholes #highway #video #viral #bgm 720P.mp4",
+  "model": "DeepLabV3P_EffNetB2_RGB",
+  "threshold": 0.5,
+  "fps": 30.0,
+  "width": 480,
+  "height": 854,
+  "total_frames": 248,
+  "duration_sec": 8.27,
+  "mean_infer_ms": 265.02,
+  "summary": {
+    "max_coverage_pct": 20.47,
+    "mean_coverage_pct": 3.9,
+    "detected_frame_ratio_pct": 93.1,
+    "severity_counts": {
+      "Clear": 17,
+      "Minor": 65,
+      "Moderate": 140,
+      "Severe": 26
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "t": 0.0,
+      "coverage_pct": 1.0,
+      "pothole_pixels": 4112,
+      "max_conf": 0.958,
+      "mean_conf": 0.7712,
+      "severity": "Minor"
+    },
+    {
+      "frame": 6,
+      "t": 0.2,
+      "coverage_pct": 2.36,
+      "pothole_pixels": 9666,
+      "max_conf": 0.9629,
+      "mean_conf": 0.732,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 12,
+      "t": 0.4,
+      "coverage_pct": 6.66,
+      "pothole_pixels": 27306,
+      "max_conf": 0.9827,
+      "mean_conf": 0.8034,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 18,
+      "t": 0.6,
+      "coverage_pct": 4.9,
+      "pothole_pixels": 20085,
+      "max_conf": 0.992,
+      "mean_conf": 0.8578,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 24,
+      "t": 0.8,
+      "coverage_pct": 0.03,
+      "pothole_pixels": 132,
+      "max_conf": 0.6125,
+      "mean_conf": 0.5478,
+      "severity": "Minor"
+    },
+    {
+      "frame": 30,
+      "t": 1.0,
+      "coverage_pct": 0.08,
+      "pothole_pixels": 333,
+      "max_conf": 0.6704,
+      "mean_conf": 0.5529,
+      "severity": "Minor"
+    },
+    {
+      "frame": 36,
+      "t": 1.2,
+      "coverage_pct": 0.0,
+      "pothole_pixels": 19,
+      "max_conf": 0.5443,
+      "mean_conf": 0.5163,
+      "severity": "Clear"
+    },
+    {
+      "frame": 42,
+      "t": 1.4,
+      "coverage_pct": 2.95,
+      "pothole_pixels": 12084,
+      "max_conf": 0.9911,
+      "mean_conf": 0.7651,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 48,
+      "t": 1.6,
+      "coverage_pct": 0.77,
+      "pothole_pixels": 3171,
+      "max_conf": 0.9994,
+      "mean_conf": 0.9136,
+      "severity": "Minor"
+    },
+    {
+      "frame": 54,
+      "t": 1.8,
+      "coverage_pct": 13.6,
+      "pothole_pixels": 55758,
+      "max_conf": 0.9845,
+      "mean_conf": 0.7946,
+      "severity": "Severe"
+    },
+    {
+      "frame": 60,
+      "t": 2.0,
+      "coverage_pct": 14.58,
+      "pothole_pixels": 59747,
+      "max_conf": 0.9947,
+      "mean_conf": 0.8029,
+      "severity": "Severe"
+    },
+    {
+      "frame": 66,
+      "t": 2.2,
+      "coverage_pct": 2.77,
+      "pothole_pixels": 11338,
+      "max_conf": 0.918,
+      "mean_conf": 0.6401,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 72,
+      "t": 2.4,
+      "coverage_pct": 0.43,
+      "pothole_pixels": 1775,
+      "max_conf": 0.7176,
+      "mean_conf": 0.5747,
+      "severity": "Minor"
+    },
+    {
+      "frame": 78,
+      "t": 2.6,
+      "coverage_pct": 2.06,
+      "pothole_pixels": 8443,
+      "max_conf": 0.8941,
+      "mean_conf": 0.637,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 84,
+      "t": 2.8,
+      "coverage_pct": 1.99,
+      "pothole_pixels": 8160,
+      "max_conf": 0.9991,
+      "mean_conf": 0.7568,
+      "severity": "Minor"
+    },
+    {
+      "frame": 90,
+      "t": 3.0,
+      "coverage_pct": 4.83,
+      "pothole_pixels": 19813,
+      "max_conf": 0.9177,
+      "mean_conf": 0.6527,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 96,
+      "t": 3.2,
+      "coverage_pct": 8.56,
+      "pothole_pixels": 35107,
+      "max_conf": 0.9791,
+      "mean_conf": 0.7377,
+      "severity": "Severe"
+    },
+    {
+      "frame": 102,
+      "t": 3.4,
+      "coverage_pct": 7.0,
+      "pothole_pixels": 28685,
+      "max_conf": 0.9502,
+      "mean_conf": 0.7057,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 108,
+      "t": 3.6,
+      "coverage_pct": 5.2,
+      "pothole_pixels": 21333,
+      "max_conf": 0.9985,
+      "mean_conf": 0.7961,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 114,
+      "t": 3.8,
+      "coverage_pct": 5.94,
+      "pothole_pixels": 24344,
+      "max_conf": 0.9996,
+      "mean_conf": 0.8355,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 120,
+      "t": 4.0,
+      "coverage_pct": 2.01,
+      "pothole_pixels": 8229,
+      "max_conf": 0.998,
+      "mean_conf": 0.7666,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 126,
+      "t": 4.2,
+      "coverage_pct": 2.16,
+      "pothole_pixels": 8841,
+      "max_conf": 0.9903,
+      "mean_conf": 0.8005,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 132,
+      "t": 4.4,
+      "coverage_pct": 3.54,
+      "pothole_pixels": 14528,
+      "max_conf": 0.994,
+      "mean_conf": 0.8193,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 138,
+      "t": 4.6,
+      "coverage_pct": 5.49,
+      "pothole_pixels": 22525,
+      "max_conf": 0.9941,
+      "mean_conf": 0.7871,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 144,
+      "t": 4.8,
+      "coverage_pct": 3.61,
+      "pothole_pixels": 14811,
+      "max_conf": 0.9916,
+      "mean_conf": 0.854,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 150,
+      "t": 5.0,
+      "coverage_pct": 2.14,
+      "pothole_pixels": 8753,
+      "max_conf": 0.9996,
+      "mean_conf": 0.8807,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 156,
+      "t": 5.2,
+      "coverage_pct": 2.15,
+      "pothole_pixels": 8801,
+      "max_conf": 0.9975,
+      "mean_conf": 0.8909,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 162,
+      "t": 5.4,
+      "coverage_pct": 3.96,
+      "pothole_pixels": 16236,
+      "max_conf": 0.9999,
+      "mean_conf": 0.9006,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 168,
+      "t": 5.6,
+      "coverage_pct": 2.42,
+      "pothole_pixels": 9916,
+      "max_conf": 1.0,
+      "mean_conf": 0.9517,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 174,
+      "t": 5.8,
+      "coverage_pct": 5.49,
+      "pothole_pixels": 22486,
+      "max_conf": 1.0,
+      "mean_conf": 0.8978,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 180,
+      "t": 6.0,
+      "coverage_pct": 4.28,
+      "pothole_pixels": 17564,
+      "max_conf": 1.0,
+      "mean_conf": 0.8846,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 186,
+      "t": 6.2,
+      "coverage_pct": 3.62,
+      "pothole_pixels": 14845,
+      "max_conf": 0.9995,
+      "mean_conf": 0.8614,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 192,
+      "t": 6.4,
+      "coverage_pct": 1.87,
+      "pothole_pixels": 7685,
+      "max_conf": 0.9801,
+      "mean_conf": 0.8422,
+      "severity": "Minor"
+    },
+    {
+      "frame": 198,
+      "t": 6.6,
+      "coverage_pct": 1.82,
+      "pothole_pixels": 7468,
+      "max_conf": 0.996,
+      "mean_conf": 0.8663,
+      "severity": "Minor"
+    },
+    {
+      "frame": 204,
+      "t": 6.8,
+      "coverage_pct": 18.87,
+      "pothole_pixels": 77371,
+      "max_conf": 0.9988,
+      "mean_conf": 0.88,
+      "severity": "Severe"
+    },
+    {
+      "frame": 210,
+      "t": 7.0,
+      "coverage_pct": 11.48,
+      "pothole_pixels": 47077,
+      "max_conf": 0.9957,
+      "mean_conf": 0.8048,
+      "severity": "Severe"
+    },
+    {
+      "frame": 216,
+      "t": 7.2,
+      "coverage_pct": 3.47,
+      "pothole_pixels": 14222,
+      "max_conf": 0.9916,
+      "mean_conf": 0.8416,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 222,
+      "t": 7.4,
+      "coverage_pct": 2.02,
+      "pothole_pixels": 8273,
+      "max_conf": 0.9873,
+      "mean_conf": 0.7708,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 228,
+      "t": 7.6,
+      "coverage_pct": 1.61,
+      "pothole_pixels": 6617,
+      "max_conf": 0.9489,
+      "mean_conf": 0.7211,
+      "severity": "Minor"
+    },
+    {
+      "frame": 234,
+      "t": 7.8,
+      "coverage_pct": 5.19,
+      "pothole_pixels": 21272,
+      "max_conf": 0.9997,
+      "mean_conf": 0.8854,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 240,
+      "t": 8.0,
+      "coverage_pct": 6.4,
+      "pothole_pixels": 26226,
+      "max_conf": 0.9993,
+      "mean_conf": 0.8934,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 246,
+      "t": 8.2,
+      "coverage_pct": 6.53,
+      "pothole_pixels": 26785,
+      "max_conf": 1.0,
+      "mean_conf": 0.9079,
+      "severity": "Moderate"
+    },
+    {
+      "frame": 247,
+      "t": 8.23,
+      "coverage_pct": 6.84,
+      "pothole_pixels": 28038,
+      "max_conf": 1.0,
+      "mean_conf": 0.8955,
+      "severity": "Moderate"
+    }
+  ]
+}

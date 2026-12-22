@@ -1,0 +1,95 @@
+[
+  {
+    "id": "rangoon_road",
+    "title": "Rangoon Road",
+    "subtitle": "Urban Dashcam \u00b7 360p Landscape",
+    "orientation": "landscape",
+    "duration_sec": 40.2,
+    "width": 640,
+    "height": 360,
+    "fps": 25.0,
+    "max_coverage_pct": 18.19,
+    "mean_coverage_pct": 6.59,
+    "raw_url": "/demo/demo_raw.mp4",
+    "segmented_url": "/demo/demo_segmented.mp4",
+    "telemetry_url": "/demo/demo_telemetry.json",
+    "models": {
+      "rgb": {
+        "label": "DeepLabV3+ (RGB)",
+        "segmented_url": "/demo/demo_segmented.mp4",
+        "telemetry_url": "/demo/demo_telemetry.json",
+        "max_coverage_pct": 18.19,
+        "mean_coverage_pct": 6.59
+      },
+      "yolov8": {
+        "label": "YOLOv8s-seg (External)",
+        "segmented_url": "/demo/rangoon_road_yolov8_segmented.mp4",
+        "telemetry_url": "/demo/rangoon_road_yolov8_telemetry.json",
+        "max_coverage_pct": 17.67,
+        "mean_coverage_pct": 1.53
+      }
+    }
+  },
+  {
+    "id": "pothole_hd",
+    "title": "Severe Pothole Road",
+    "subtitle": "HD Road Footage \u00b7 Scaled 480p",
+    "orientation": "landscape",
+    "duration_sec": 28.43,
+    "width": 854,
+    "height": 480,
+    "fps": 29.97,
+    "max_coverage_pct": 21.46,
+    "mean_coverage_pct": 12.94,
+    "raw_url": "/demo/pothole_hd_raw.mp4",
+    "segmented_url": "/demo/pothole_hd_segmented.mp4",
+    "telemetry_url": "/demo/pothole_hd_telemetry.json",
+    "models": {
+      "rgb": {
+        "label": "DeepLabV3+ (RGB)",
+        "segmented_url": "/demo/pothole_hd_segmented.mp4",
+        "telemetry_url": "/demo/pothole_hd_telemetry.json",
+        "max_coverage_pct": 21.46,
+        "mean_coverage_pct": 12.94
+      },
+      "yolov8": {
+        "label": "YOLOv8s-seg (External)",
+        "segmented_url": "/demo/pothole_hd_yolov8_segmented.mp4",
+        "telemetry_url": "/demo/pothole_hd_yolov8_telemetry.json",
+        "max_coverage_pct": 42.03,
+        "mean_coverage_pct": 16.53
+      }
+    }
+  },
+  {
+    "id": "mumbai_highway",
+    "title": "Mumbai\u2013Ahmedabad Hwy",
+    "subtitle": "Highway Clip \u00b7 Portrait",
+    "orientation": "portrait",
+    "duration_sec": 8.27,
+    "width": 480,
+    "height": 854,
+    "fps": 30.0,
+    "max_coverage_pct": 20.47,
+    "mean_coverage_pct": 3.9,
+    "raw_url": "/demo/mumbai_highway_raw.mp4",
+    "segmented_url": "/demo/mumbai_highway_segmented.mp4",
+    "telemetry_url": "/demo/mumbai_highway_telemetry.json",
+    "models": {
+      "rgb": {
+        "label": "DeepLabV3+ (RGB)",
+        "segmented_url": "/demo/mumbai_highway_segmented.mp4",
+        "telemetry_url": "/demo/mumbai_highway_telemetry.json",
+        "max_coverage_pct": 20.47,
+        "mean_coverage_pct": 3.9
+      },
+      "yolov8": {
+        "label": "YOLOv8s-seg (External)",
+        "segmented_url": "/demo/mumbai_highway_yolov8_segmented.mp4",
+        "telemetry_url": "/demo/mumbai_highway_yolov8_telemetry.json",
+        "max_coverage_pct": 61.91,
+        "mean_coverage_pct": 10.87
+      }
+    }
+  }
+]

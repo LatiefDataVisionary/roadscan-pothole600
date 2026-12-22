@@ -1,0 +1,24 @@
+# Python & OS
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large model weights (hosted on Hugging Face Hub, not GitHub)
+*.pth
+*.pt
+*.onnx
+*.onnx.data
+backend/models/
+
+# Raw input videos (processed output goes to frontend/public/videos/)
+videos_input/*.mp4
+videos_input/*.mov
+videos_input/*.avi
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+.env.local
+.env

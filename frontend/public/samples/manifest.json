@@ -1,0 +1,56 @@
+[
+  {
+    "id": "0025",
+    "filename": "0025.png",
+    "title": "Tiny Crack / Small Pothole",
+    "gt_coverage_pct": 2.25,
+    "rgb_url": "/samples/rgb/0025.png",
+    "tdisp_url": "/samples/tdisp/0025.png",
+    "label_url": "/samples/label/0025.png"
+  },
+  {
+    "id": "0157",
+    "filename": "0157.png",
+    "title": "Minor Edge Defect",
+    "gt_coverage_pct": 2.81,
+    "rgb_url": "/samples/rgb/0157.png",
+    "tdisp_url": "/samples/tdisp/0157.png",
+    "label_url": "/samples/label/0157.png"
+  },
+  {
+    "id": "0095",
+    "filename": "0095.png",
+    "title": "Moderate Single Pothole",
+    "gt_coverage_pct": 5.74,
+    "rgb_url": "/samples/rgb/0095.png",
+    "tdisp_url": "/samples/tdisp/0095.png",
+    "label_url": "/samples/label/0095.png"
+  },
+  {
+    "id": "0078",
+    "filename": "0078.png",
+    "title": "Multi-Region Surface Wear",
+    "gt_coverage_pct": 8.81,
+    "rgb_url": "/samples/rgb/0078.png",
+    "tdisp_url": "/samples/tdisp/0078.png",
+    "label_url": "/samples/label/0078.png"
+  },
+  {
+    "id": "0139",
+    "filename": "0139.png",
+    "title": "Large Deep Pothole",
+    "gt_coverage_pct": 15.32,
+    "rgb_url": "/samples/rgb/0139.png",
+    "tdisp_url": "/samples/tdisp/0139.png",
+    "label_url": "/samples/label/0139.png"
+  },
+  {
+    "id": "0165",
+    "filename": "0165.png",
+    "title": "Severe Broad Damage",
+    "gt_coverage_pct": 33.67,
+    "rgb_url": "/samples/rgb/0165.png",
+    "tdisp_url": "/samples/tdisp/0165.png",
+    "label_url": "/samples/label/0165.png"
+  }
+]
