@@ -1,0 +1,9 @@
+Model,Notebook,Total_Params_M,Test_IoU,Test_Dice,Test_Precision,Test_Recall,Std_IoU,Pure_Latency_ms,Eval_Time_s
+Ensemble_Weighted_Top3,05_Ensemble,57.52,0.7972,0.8808,0.9077,0.8817,0.1243,,
+UNet_ResNet34_4Ch_RGB_TDispG,04_Multimodal,24.44,0.7953,0.8798,0.9031,0.8853,0.1234,4107.44,127.24
+Ensemble_Equal_Top3,05_Ensemble,57.52,0.7811,0.8697,0.9004,0.8687,0.1323,,
+DeepLabV3P_EffNetB2,03_DeepLabV3P,8.64,0.7289,0.8373,0.8716,0.8307,0.1159,606.06,100.37
+UNet_ResNet34_FineTune,02_UNet_ResNet34,24.44,0.7183,0.8205,0.8486,0.8439,0.176,662.68,119.95
+UNet_ResNet34_Frozen,02_UNet_ResNet34,24.44,0.5781,0.7051,0.71,0.819,0.2117,675.35,121.91
+UNet_Scratch,01_Baseline,7.76,0.4588,0.5915,0.5684,0.8107,0.2276,709.21,228.06
+SimpleCNN_Scratch,01_Baseline,0.56,0.4273,0.5479,0.5408,0.8212,0.2561,238.75,56.45

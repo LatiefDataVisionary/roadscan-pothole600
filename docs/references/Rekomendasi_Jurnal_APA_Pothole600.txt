@@ -1,0 +1,97 @@
+================================================================================
+REKOMENDASI 7 JURNAL & PROSIDING ILMIAH UNTUK LAPORAN PROYEK CNN (POTHOLE-600)
+Format Sitasi: APA 7th Edition | Disusun Sesuai Eksperimen NB 00 - NB 06
+================================================================================
+
+1. PAPER UTAMA DATASET POTHOLE-600 & ATTENTION AGGREGATION
+--------------------------------------------------------------------------------
+Sitasi APA:
+Fan, R., Wang, H., Bocus, M. J., & Liu, M. (2020). We learn better road pothole detection: From attention aggregation to adversarial domain adaptation. In A. Bartoli & A. Fusiello (Eds.), Computer Vision - ECCV 2020 Workshops (pp. 285-300). Springer. https://doi.org/10.1007/978-3-030-66823-5_17
+
+Tautan:
+https://doi.org/10.1007/978-3-030-66823-5_17
+
+Relevansi dengan Laporan:
+- Sumber resmi perkenalan dataset Pothole-600 (600 triplet RGB, Transformed Disparity, dan label biner).
+- Digunakan di Bab 1 (Latar Belakang) dan Bab 3.1 (Deskripsi & Lisensi Dataset).
+
+
+2. PAPER METODE TRANSFORMED DISPARITY (TDISP) UNTUK LUBANG JALAN
+--------------------------------------------------------------------------------
+Sitasi APA:
+Fan, R., Ozgunalp, U., Hosking, B., Liu, M., & Pitas, I. (2020). Pothole detection based on disparity transformation and road surface modeling. IEEE Transactions on Image Processing, 29, 897-908. https://doi.org/10.1109/TIP.2019.2933750
+
+Tautan:
+https://doi.org/10.1109/TIP.2019.2933750
+
+Relevansi dengan Laporan:
+- Menjelaskan teori matematis transformasi peta disparitas stereo (TDisp) untuk memisahkan permukaan jalan datar dari cekungan lubang secara geometris, sehingga kebal terhadap bayangan gelap dan genangan.
+- Digunakan di Bab 2.4 (Citra Multimodal) dan Bab 4.2 (pembahasan keunggulan UNet_ResNet34_4Ch_RGB_TDispG).
+
+
+3. ARSITEKTUR U-NET (ENKODER-DEKODER & SKIP CONNECTION)
+--------------------------------------------------------------------------------
+Sitasi APA:
+Ronneberger, O., Fischer, P., & Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. In N. Navab, J. Hornegger, W. M. Wells, & A. F. Frangi (Eds.), Medical Image Computing and Computer-Assisted Intervention - MICCAI 2015 (pp. 234-241). Springer. https://doi.org/10.1007/978-3-319-24574-4_28
+
+Tautan:
+https://doi.org/10.1007/978-3-319-24574-4_28 (Preprint: https://arxiv.org/abs/1505.04597)
+
+Relevansi dengan Laporan:
+- Dasar arsitektur U-Net yang dipakai pada NB 01 (UNetScratch), NB 02 (UNet ResNet34), NB 04 (Multimodal 4-Ch), dan NB 06.
+- Menjelaskan peran skip connection dalam menjaga ketajaman batas tepi segmentasi piksel.
+
+
+4. BACKBONE RESNET-34 (DEEP RESIDUAL LEARNING)
+--------------------------------------------------------------------------------
+Sitasi APA:
+He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR) (pp. 770-778). IEEE. https://doi.org/10.1109/CVPR.2016.90
+
+Tautan:
+https://doi.org/10.1109/CVPR.2016.90 (Preprint: https://arxiv.org/abs/1512.03385)
+
+Relevansi dengan Laporan:
+- Dasar teori residual connection pada encoder ResNet-34 pretrained ImageNet yang dipakai di NB 02, NB 04, dan NB 06.
+- Menjelaskan bagaimana transfer learning mengatasi keterbatasan 240 citra latih dan mempercepat konvergensi dibanding model scratch.
+
+
+5. ARSITEKTUR DEEPLABV3+ (ATROUS SEPARABLE CONVOLUTION & ASPP)
+--------------------------------------------------------------------------------
+Sitasi APA:
+Chen, L.-C., Zhu, Y., Papandreou, G., Schroff, F., & Adam, H. (2018). Encoder-decoder with atrous separable convolution for semantic image segmentation. In Proceedings of the European Conference on Computer Vision (ECCV) (pp. 801-818). Springer. https://arxiv.org/abs/1802.02611
+
+Tautan:
+https://arxiv.org/abs/1802.02611 (DOI arXiv: https://doi.org/10.48550/arXiv.1802.02611)
+
+Relevansi dengan Laporan:
+- Dasar arsitektur DeepLabV3+ dengan modul Atrous Spatial Pyramid Pooling (ASPP) pada NB 03 untuk menangkap konteks multi-skala lubang jalan.
+
+
+6. BACKBONE EFFICIENTNET-B2 (COMPOUND MODEL SCALING)
+--------------------------------------------------------------------------------
+Sitasi APA:
+Tan, M., & Le, Q. V. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. In Proceedings of the 36th International Conference on Machine Learning (ICML), PMLR 97 (pp. 6105-6114). https://proceedings.mlr.press/v97/tan19a.html
+
+Tautan:
+https://proceedings.mlr.press/v97/tan19a.html (Preprint: https://arxiv.org/abs/1905.11946)
+
+Relevansi dengan Laporan:
+- Menjelaskan efisiensi parameter backbone EfficientNet-B2 pada NB 03 (hanya 8,64 juta parameter namun mencapai Test IoU 0,7289 dengan standar deviasi terendah 0,1159).
+
+
+7. FUNGSI KERUGIAN FOCAL LOSS UNTUK KETIMPANGAN KELAS PIKSEL
+--------------------------------------------------------------------------------
+Sitasi APA:
+Lin, T.-Y., Goyal, P., Girshick, R., He, K., & Dollár, P. (2017). Focal loss for dense object detection. In Proceedings of the IEEE International Conference on Computer Vision (ICCV) (pp. 2980-2988). IEEE. https://doi.org/10.1109/ICCV.2017.324
+
+Tautan:
+https://doi.org/10.1109/ICCV.2017.324 (Preprint: https://arxiv.org/abs/1708.02002)
+
+Relevansi dengan Laporan:
+- Dasar fungsi kerugian Focal Loss yang digabungkan dengan Soft Dice Loss (FocalDiceLoss) pada NB 03, NB 04, dan NB 06 untuk mengatasi dominasi piksel latar belakang aspal dibanding piksel lubang jalan.
+
+================================================================================
+CATATAN PENGGUNAAN DI LAPORAN:
+- Seluruh 7 rujukan di atas memiliki DOI / tautan resmi yang terverifikasi dan langsung terhubung dengan metode yang diimplementasikan di Notebook 00 sampai 06.
+- Jika dosen meminta tambahan 1-2 artikel tahun 2023-2025, rujukan dapat dilengkapi dengan studi terbaru yang mengutip Fan et al. (2020) pada benchmark Pothole-600 (seperti MMFSeg di IEEE T-ASE 2025).
+================================================================================
