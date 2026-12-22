@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Film, RefreshCw, ScanSearch } from "lucide-react";
-import { API_BASE_URL, checkBackendHealth } from "@/lib/api";
+import { checkBackendHealth, getApiBaseUrl } from "@/lib/api";
 import { BenchmarksView } from "./BenchmarksView";
 import { ImageLab } from "./ImageLab";
 import { VideoInspector } from "./VideoInspector";
@@ -19,6 +19,11 @@ export function RoadScanApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("lab");
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(false);
+  const [displayApiUrl, setDisplayApiUrl] = useState<string>("http://127.0.0.1:7860");
+
+  useEffect(() => {
+    setDisplayApiUrl(getApiBaseUrl());
+  }, []);
 
   const pollHealth = useCallback(async () => {
     setChecking(true);
@@ -88,7 +93,7 @@ export function RoadScanApp() {
           <button
             type="button"
             onClick={pollHealth}
-            title={`Backend: ${API_BASE_URL} (click to re-check)`}
+            title={`Backend: ${displayApiUrl} (click to re-check)`}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-50"
           >
             <span
@@ -131,7 +136,7 @@ export function RoadScanApp() {
             RoadScan · Pothole-600 Semantic Segmentation · Universitas Teknologi Yogyakarta (2026)
           </span>
           <span className="font-mono text-zinc-400">
-            Endpoint: {API_BASE_URL}
+            Endpoint: {displayApiUrl}
           </span>
         </div>
       </footer>

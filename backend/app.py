@@ -1,6 +1,16 @@
+import os
+
+os.environ["GRADIO_SPACES_ENABLE_HOT_RELOAD"] = "0"
+os.environ.pop("GRADIO_HOT_RELOAD", None)
+
+try:
+    import spaces  # Must be imported at top level before Gradio/ML libs on ZeroGPU
+except ImportError:
+    spaces = None
+
 import base64
 import io
-import os
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,8 +18,9 @@ from typing import Optional
 
 import numpy as np
 import onnxruntime as ort
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from huggingface_hub import hf_hub_download
 from PIL import Image, ImageDraw
 
@@ -25,6 +36,7 @@ MODELS_DIR = Path(__file__).parent / "models"
 YOLO_MODEL_FILENAME = "yolov8s_pothole_segmentation.onnx"
 
 sessions: dict[str, ort.InferenceSession] = {}
+_load_lock = threading.Lock()
 
 
 def _resolve_model_path(filename: str) -> str:
@@ -44,43 +56,43 @@ def _resolve_model_path(filename: str) -> str:
     )
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Load ONNX Runtime sessions on startup."""
-    opts = ort.SessionOptions()
-    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    providers = ["CPUExecutionProvider"]
+def _load_sessions() -> None:
+    """Load all ONNX Runtime sessions into memory (thread-safe)."""
+    with _load_lock:
+        opts = ort.SessionOptions()
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        providers = ["CPUExecutionProvider"]
 
-    rgb_path = _resolve_model_path("deeplab_effb2_rgb.onnx")
-    mm_path = _resolve_model_path("unet_resnet34_4ch.onnx")
+        if "rgb" not in sessions:
+            sessions["rgb"] = ort.InferenceSession(
+                _resolve_model_path("deeplab_effb2_rgb.onnx"),
+                sess_options=opts,
+                providers=providers,
+            )
+        if "multimodal" not in sessions:
+            sessions["multimodal"] = ort.InferenceSession(
+                _resolve_model_path("unet_resnet34_4ch.onnx"),
+                sess_options=opts,
+                providers=providers,
+            )
+        if "yolov8" not in sessions:
+            try:
+                sessions["yolov8"] = ort.InferenceSession(
+                    _resolve_model_path(YOLO_MODEL_FILENAME),
+                    sess_options=opts,
+                    providers=providers,
+                )
+            except Exception as exc:
+                print(f"[INFO] Optional model {YOLO_MODEL_FILENAME} not loaded: {exc}")
 
-    sessions["rgb"] = ort.InferenceSession(rgb_path, sess_options=opts, providers=providers)
-    sessions["multimodal"] = ort.InferenceSession(mm_path, sess_options=opts, providers=providers)
 
-    # Load optional external comparison model (YOLOv8s-seg) if available locally or on HF Hub
-    try:
-        yolo_path = _resolve_model_path(YOLO_MODEL_FILENAME)
-        sessions["yolov8"] = ort.InferenceSession(yolo_path, sess_options=opts, providers=providers)
-    except Exception as exc:
-        print(f"[INFO] Optional model {YOLO_MODEL_FILENAME} not loaded: {exc}")
-
-    yield
-    sessions.clear()
-
-
-app = FastAPI(
-    title="Pothole-600 Segmentation API",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+def _ensure_session(name: str) -> ort.InferenceSession:
+    """Return a loaded ONNX session, loading on demand if background init is still running."""
+    if name not in sessions:
+        _load_sessions()
+    if name not in sessions:
+        raise HTTPException(status_code=503, detail=f"Model '{name}' is not loaded yet.")
+    return sessions[name]
 
 
 def _sigmoid(x: np.ndarray) -> np.ndarray:
@@ -138,7 +150,6 @@ def _encode_overlay_and_mask(
     else:
         severity = "Severe"
 
-    # Build semi-transparent crimson overlay on original image
     orig_rgba = orig_img.convert("RGBA")
     overlay_arr = np.zeros((orig_h, orig_w, 4), dtype=np.uint8)
     overlay_arr[binary_mask == 1] = [239, 68, 68, 145]
@@ -165,89 +176,6 @@ def _encode_overlay_and_mask(
         "height": orig_h,
     }
     return overlay_b64, mask_b64, metrics
-
-
-@app.get("/")
-@app.get("/health")
-def health():
-    """Health check endpoint."""
-    return {
-        "status": "ok",
-        "models_loaded": list(sessions.keys()),
-        "hf_repo_id": HF_REPO_ID,
-    }
-
-
-@app.post("/predict/rgb")
-async def predict_rgb(
-    file: UploadFile = File(...),
-    threshold: float = Form(0.5),
-):
-    """Run DeepLabV3+ EfficientNet-B2 (3-channel RGB) segmentation."""
-    if "rgb" not in sessions:
-        raise HTTPException(status_code=503, detail="RGB model not loaded")
-    try:
-        image_bytes = await file.read()
-        tensor, orig_img = _preprocess_rgb(image_bytes)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
-
-    t0 = time.perf_counter()
-    input_name = sessions["rgb"].get_inputs()[0].name
-    logits = sessions["rgb"].run(None, {input_name: tensor})[0]
-    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-
-    prob_map = _sigmoid(logits[0, 0])
-    overlay_b64, mask_b64, metrics = _encode_overlay_and_mask(orig_img, prob_map, threshold)
-
-    return {
-        "model": "DeepLabV3P_EffNetB2_RGB",
-        "latency_ms": latency_ms,
-        "threshold": threshold,
-        "metrics": metrics,
-        "overlay_png_base64": overlay_b64,
-        "mask_png_base64": mask_b64,
-    }
-
-
-@app.post("/predict/multimodal")
-async def predict_multimodal(
-    rgb_file: UploadFile = File(...),
-    tdisp_file: Optional[UploadFile] = File(None),
-    threshold: float = Form(0.5),
-):
-    """Run U-Net ResNet-34 (4-channel RGB + TDisp_G) segmentation."""
-    if "multimodal" not in sessions:
-        raise HTTPException(status_code=503, detail="Multimodal model not loaded")
-    try:
-        rgb_bytes = await rgb_file.read()
-        rgb_tensor, orig_img = _preprocess_rgb(rgb_bytes)
-        if tdisp_file is not None:
-            tdisp_bytes = await tdisp_file.read()
-            tdisp_tensor = _preprocess_tdisp(tdisp_bytes)
-        else:
-            tdisp_tensor = np.zeros((1, 1, IMG_SIZE, IMG_SIZE), dtype=np.float32)
-        tensor_4ch = np.concatenate([rgb_tensor, tdisp_tensor], axis=1).astype(np.float32)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid input: {exc}") from exc
-
-    t0 = time.perf_counter()
-    input_name = sessions["multimodal"].get_inputs()[0].name
-    logits = sessions["multimodal"].run(None, {input_name: tensor_4ch})[0]
-    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-
-    prob_map = _sigmoid(logits[0, 0])
-    overlay_b64, mask_b64, metrics = _encode_overlay_and_mask(orig_img, prob_map, threshold)
-
-    return {
-        "model": "UNet_ResNet34_4Ch_RGB_TDispG",
-        "latency_ms": latency_ms,
-        "threshold": threshold,
-        "used_tdisp": tdisp_file is not None,
-        "metrics": metrics,
-        "overlay_png_base64": overlay_b64,
-        "mask_png_base64": mask_b64,
-    }
 
 
 def _letterbox_image(
@@ -293,17 +221,119 @@ def _nms_xyxy(boxes: np.ndarray, scores: np.ndarray, iou_thresh: float = 0.45) -
     return keep
 
 
-@app.post("/predict/yolov8")
+router = APIRouter()
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "*",
+}
+
+
+@router.options("/health")
+@router.options("/predict/rgb")
+@router.options("/predict/multimodal")
+@router.options("/predict/yolov8")
+def preflight():
+    """Handle CORS preflight requests."""
+    return JSONResponse(content={"ok": True}, headers=CORS_HEADERS)
+
+
+@router.get("/health")
+def health():
+    """Health check endpoint."""
+    return JSONResponse(
+        content={
+            "status": "ok",
+            "models_loaded": list(sessions.keys()),
+            "hf_repo_id": HF_REPO_ID,
+        },
+        headers=CORS_HEADERS,
+    )
+
+
+@router.post("/predict/rgb")
+async def predict_rgb(
+    file: UploadFile = File(...),
+    threshold: float = Form(0.5),
+):
+    """Run DeepLabV3+ EfficientNet-B2 (3-channel RGB) segmentation."""
+    sess = _ensure_session("rgb")
+    try:
+        image_bytes = await file.read()
+        tensor, orig_img = _preprocess_rgb(image_bytes)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
+
+    t0 = time.perf_counter()
+    input_name = sess.get_inputs()[0].name
+    logits = sess.run(None, {input_name: tensor})[0]
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    prob_map = _sigmoid(logits[0, 0])
+    overlay_b64, mask_b64, metrics = _encode_overlay_and_mask(orig_img, prob_map, threshold)
+
+    return JSONResponse(
+        content={
+            "model": "DeepLabV3P_EffNetB2_RGB",
+            "latency_ms": latency_ms,
+            "threshold": threshold,
+            "metrics": metrics,
+            "overlay_png_base64": overlay_b64,
+            "mask_png_base64": mask_b64,
+        },
+        headers=CORS_HEADERS,
+    )
+
+
+@router.post("/predict/multimodal")
+async def predict_multimodal(
+    rgb_file: UploadFile = File(...),
+    tdisp_file: Optional[UploadFile] = File(None),
+    threshold: float = Form(0.5),
+):
+    """Run U-Net ResNet-34 (4-channel RGB + TDisp_G) segmentation."""
+    sess = _ensure_session("multimodal")
+    try:
+        rgb_bytes = await rgb_file.read()
+        rgb_tensor, orig_img = _preprocess_rgb(rgb_bytes)
+        if tdisp_file is not None:
+            tdisp_bytes = await tdisp_file.read()
+            tdisp_tensor = _preprocess_tdisp(tdisp_bytes)
+        else:
+            tdisp_tensor = np.zeros((1, 1, IMG_SIZE, IMG_SIZE), dtype=np.float32)
+        tensor_4ch = np.concatenate([rgb_tensor, tdisp_tensor], axis=1).astype(np.float32)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid input: {exc}") from exc
+
+    t0 = time.perf_counter()
+    input_name = sess.get_inputs()[0].name
+    logits = sess.run(None, {input_name: tensor_4ch})[0]
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    prob_map = _sigmoid(logits[0, 0])
+    overlay_b64, mask_b64, metrics = _encode_overlay_and_mask(orig_img, prob_map, threshold)
+
+    return JSONResponse(
+        content={
+            "model": "UNet_ResNet34_4Ch_RGB_TDispG",
+            "latency_ms": latency_ms,
+            "threshold": threshold,
+            "used_tdisp": tdisp_file is not None,
+            "metrics": metrics,
+            "overlay_png_base64": overlay_b64,
+            "mask_png_base64": mask_b64,
+        },
+        headers=CORS_HEADERS,
+    )
+
+
+@router.post("/predict/yolov8")
 async def predict_yolov8(
     file: UploadFile = File(...),
     threshold: float = Form(0.25),
 ):
     """Run external comparison model YOLOv8s-seg (pure NumPy/Pillow decode)."""
-    if "yolov8" not in sessions:
-        raise HTTPException(
-            status_code=503,
-            detail=f"External model {YOLO_MODEL_FILENAME} is not loaded.",
-        )
+    sess = _ensure_session("yolov8")
     try:
         image_bytes = await file.read()
         orig_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
@@ -313,12 +343,12 @@ async def predict_yolov8(
         raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
 
     t0 = time.perf_counter()
-    input_name = sessions["yolov8"].get_inputs()[0].name
-    outputs = sessions["yolov8"].run(None, {input_name: tensor})
+    input_name = sess.get_inputs()[0].name
+    outputs = sess.run(None, {input_name: tensor})
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    preds = outputs[0][0].T  # (N, 4 + nc + 32)
-    protos = outputs[1][0]   # (32, mh, mw)
+    preds = outputs[0][0].T
+    protos = outputs[1][0]
     proto_c, mh, mw = protos.shape
     num_classes = preds.shape[1] - 4 - proto_c
 
@@ -347,7 +377,6 @@ async def predict_yolov8(
         keep_idx = []
 
     union_mask = np.zeros((orig_h, orig_w), dtype=np.uint8)
-    prob_full = np.zeros((orig_h, orig_w), dtype=np.float32)
     orig_boxes: list[tuple[int, int, int, int, float]] = []
 
     if keep_idx:
@@ -375,7 +404,6 @@ async def predict_yolov8(
             inst_prob = np.asarray(unpad_pil, dtype=np.float32) / 255.0
             inst_bin = (inst_prob >= 0.5).astype(np.uint8)
             union_mask = np.maximum(union_mask, inst_bin)
-            prob_full = np.maximum(prob_full, inst_prob * float(sc))
 
             ox1 = int(np.clip((box[0] - pad_x) / max(new_w, 1) * orig_w, 0, orig_w - 1))
             oy1 = int(np.clip((box[1] - pad_y) / max(new_h, 1) * orig_h, 0, orig_h - 1))
@@ -387,9 +415,7 @@ async def predict_yolov8(
     total_pixels = int(union_mask.size)
     coverage_pct = round((pothole_pixels / max(total_pixels, 1)) * 100.0, 2)
     max_conf = round(float(max((b[4] for b in orig_boxes), default=0.0)), 4)
-    mean_conf = (
-        round(float(np.mean([b[4] for b in orig_boxes])), 4) if orig_boxes else 0.0
-    )
+    mean_conf = round(float(np.mean([b[4] for b in orig_boxes])), 4) if orig_boxes else 0.0
 
     if coverage_pct == 0.0:
         severity = "Clear"
@@ -400,7 +426,6 @@ async def predict_yolov8(
     else:
         severity = "Severe"
 
-    # Distinct amber overlay + bounding boxes for YOLOv8s-seg instance detections
     orig_rgba = orig_img.convert("RGBA")
     overlay_arr = np.zeros((orig_h, orig_w, 4), dtype=np.uint8)
     overlay_arr[union_mask == 1] = [245, 158, 11, 130]
@@ -421,21 +446,100 @@ async def predict_yolov8(
     Image.fromarray((union_mask * 255).astype(np.uint8), mode="L").save(buf_mask, format="PNG")
     mask_b64 = base64.b64encode(buf_mask.getvalue()).decode("utf-8")
 
-    return {
-        "model": "YOLOv8s_Seg_External",
-        "latency_ms": latency_ms,
-        "threshold": threshold,
-        "instance_count": len(orig_boxes),
-        "metrics": {
-            "pothole_pixels": pothole_pixels,
-            "total_pixels": total_pixels,
-            "coverage_pct": coverage_pct,
-            "max_confidence": max_conf,
-            "mean_confidence": mean_conf,
-            "severity": severity,
-            "width": orig_w,
-            "height": orig_h,
+    return JSONResponse(
+        content={
+            "model": "YOLOv8s_Seg_External",
+            "latency_ms": latency_ms,
+            "threshold": threshold,
+            "instance_count": len(orig_boxes),
+            "metrics": {
+                "pothole_pixels": pothole_pixels,
+                "total_pixels": total_pixels,
+                "coverage_pct": coverage_pct,
+                "max_confidence": max_conf,
+                "mean_confidence": mean_conf,
+                "severity": severity,
+                "width": orig_w,
+                "height": orig_h,
+            },
+            "overlay_png_base64": overlay_b64,
+            "mask_png_base64": mask_b64,
         },
-        "overlay_png_base64": overlay_b64,
-        "mask_png_base64": mask_b64,
-    }
+        headers=CORS_HEADERS,
+    )
+
+
+@asynccontextmanager
+async def lifespan(fastapi_app: FastAPI):
+    """Load ONNX Runtime sessions on local FastAPI startup."""
+    _load_sessions()
+    yield
+    sessions.clear()
+
+
+app = FastAPI(title="Pothole-600 Segmentation API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(router)
+
+
+@app.get("/")
+def root_health():
+    """Root health endpoint for local runs."""
+    return health()
+
+
+if spaces is not None:
+
+    @spaces.GPU
+    def _zerogpu_ping(status_req: str) -> str:
+        """ZeroGPU-decorated handler required by Hugging Face Spaces."""
+        loaded = ", ".join(sessions.keys()) if sessions else "warming up"
+        return f"OK ({status_req}) | models: {loaded}"
+
+else:
+
+    def _zerogpu_ping(status_req: str) -> str:
+        loaded = ", ".join(sessions.keys()) if sessions else "warming up"
+        return f"OK ({status_req}) | models: {loaded}"
+
+
+try:
+    import gradio as gr
+
+    with gr.Blocks(title="RoadScan Pothole-600 API") as demo:
+        gr.Markdown(
+            "# RoadScan Pothole-600 Segmentation API\n"
+            "FastAPI + ONNX Runtime endpoints active:\n"
+            "- `GET /health`\n"
+            "- `POST /predict/rgb`\n"
+            "- `POST /predict/multimodal`\n"
+            "- `POST /predict/yolov8`"
+        )
+        _btn = gr.Button("Check Backend Status")
+        _inp = gr.Textbox(value="ping", visible=False)
+        _out = gr.Textbox(label="Status")
+        _btn.click(fn=_zerogpu_ping, inputs=_inp, outputs=_out)
+except ImportError:
+    demo = None
+
+
+if __name__ == "__main__":
+    if os.getenv("SPACE_ID") and demo is not None:
+        demo.launch(server_name="0.0.0.0", ssr_mode=False, prevent_thread_lock=True)
+        _old_len = len(demo.app.routes)
+        demo.app.include_router(router)
+        _new_routes = demo.app.routes[_old_len:]
+        demo.app.routes[:] = _new_routes + demo.app.routes[:_old_len]
+        threading.Thread(target=_load_sessions, daemon=True).start()
+        while True:
+            time.sleep(3600)
+    else:
+        import uvicorn
+
+        uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))

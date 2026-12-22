@@ -1,11 +1,23 @@
 import type { HealthResponse, PredictionResponse } from "./types";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:7860"
-).replace(/\/+$/, "");
+const ENV_API_URL = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+
+/**
+ * Resolve the backend API base URL.
+ * - In production (Vercel), uses NEXT_PUBLIC_API_URL.
+ * - In local/LAN testing (when unset), matches the current browser hostname on port 7860
+ *   so both localhost (laptop) and 192.168.x.x (mobile on Wi-Fi) work automatically.
+ */
+export function getApiBaseUrl(): string {
+  if (ENV_API_URL) return ENV_API_URL;
+  if (typeof window !== "undefined" && window.location.hostname) {
+    return `${window.location.protocol}//${window.location.hostname}:7860`;
+  }
+  return "http://127.0.0.1:7860";
+}
 
 export async function checkBackendHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const res = await fetch(`${API_BASE_URL}/health`, {
+  const res = await fetch(`${getApiBaseUrl()}/health`, {
     method: "GET",
     cache: "no-store",
     signal,
@@ -25,7 +37,7 @@ export async function predictRgb(
   form.append("file", file, filename);
   form.append("threshold", String(threshold));
 
-  const res = await fetch(`${API_BASE_URL}/predict/rgb`, {
+  const res = await fetch(`${getApiBaseUrl()}/predict/rgb`, {
     method: "POST",
     body: form,
   });
@@ -45,7 +57,7 @@ export async function predictYolov8(
   form.append("file", file, filename);
   form.append("threshold", String(threshold));
 
-  const res = await fetch(`${API_BASE_URL}/predict/yolov8`, {
+  const res = await fetch(`${getApiBaseUrl()}/predict/yolov8`, {
     method: "POST",
     body: form,
   });
@@ -70,7 +82,7 @@ export async function predictMultimodal(
   }
   form.append("threshold", String(threshold));
 
-  const res = await fetch(`${API_BASE_URL}/predict/multimodal`, {
+  const res = await fetch(`${getApiBaseUrl()}/predict/multimodal`, {
     method: "POST",
     body: form,
   });
