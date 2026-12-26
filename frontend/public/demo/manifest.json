@@ -27,6 +27,13 @@
         "telemetry_url": "/demo/rangoon_road_yolov8_telemetry.json",
         "max_coverage_pct": 17.67,
         "mean_coverage_pct": 1.53
+      },
+      "multimodal": {
+        "label": "U-Net 4-Ch (0-TDisp)",
+        "segmented_url": "/demo/rangoon_road_unet4ch_segmented.mp4",
+        "telemetry_url": "/demo/rangoon_road_unet4ch_telemetry.json",
+        "max_coverage_pct": 3.2,
+        "mean_coverage_pct": 1.1
       }
     }
   },
@@ -58,6 +65,13 @@
         "telemetry_url": "/demo/pothole_hd_yolov8_telemetry.json",
         "max_coverage_pct": 42.03,
         "mean_coverage_pct": 16.53
+      },
+      "multimodal": {
+        "label": "U-Net 4-Ch (0-TDisp)",
+        "segmented_url": "/demo/pothole_hd_unet4ch_segmented.mp4",
+        "telemetry_url": "/demo/pothole_hd_unet4ch_telemetry.json",
+        "max_coverage_pct": 2.47,
+        "mean_coverage_pct": 0.58
       }
     }
   },
@@ -89,6 +103,13 @@
         "telemetry_url": "/demo/mumbai_highway_yolov8_telemetry.json",
         "max_coverage_pct": 61.91,
         "mean_coverage_pct": 10.87
+      },
+      "multimodal": {
+        "label": "U-Net 4-Ch (0-TDisp)",
+        "segmented_url": "/demo/mumbai_highway_unet4ch_segmented.mp4",
+        "telemetry_url": "/demo/mumbai_highway_unet4ch_telemetry.json",
+        "max_coverage_pct": 4.08,
+        "mean_coverage_pct": 0.76
       }
     }
   }

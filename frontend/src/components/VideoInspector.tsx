@@ -23,7 +23,7 @@ import type {
 } from "@/lib/types";
 
 type VideoMode = "overlay" | "raw" | "split";
-type PreRenderedModel = "rgb" | "yolov8";
+type PreRenderedModel = "rgb" | "multimodal" | "yolov8";
 
 interface VideoInspectorProps {
   onRetryHealth: () => void;
@@ -59,6 +59,9 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
 
   const activeTrack = useMemo(() => {
     if (!selectedClip) return null;
+    if (videoModel === "multimodal" && selectedClip.models?.multimodal) {
+      return selectedClip.models.multimodal;
+    }
     if (videoModel === "yolov8" && selectedClip.models?.yolov8) {
       return selectedClip.models.yolov8;
     }
@@ -313,7 +316,14 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
     : 1;
   const isPortrait = selectedClip?.orientation === "portrait";
   const isYolo = videoModel === "yolov8";
-  const accentStroke = isYolo ? "#d97706" : "#dc2626";
+  const isMultimodal = videoModel === "multimodal";
+  const activeModelName = isYolo
+    ? "YOLOv8s-seg"
+    : isMultimodal
+    ? "U-Net 4-Ch (0-TDisp)"
+    : "DeepLabV3+";
+  const accentStroke = isYolo ? "#d97706" : isMultimodal ? "#0284c7" : "#dc2626";
+  const hasMultimodalTrack = Boolean(selectedClip?.models?.multimodal);
   const hasYoloTrack = Boolean(selectedClip?.models?.yolov8);
 
   return (
@@ -326,7 +336,7 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
           </h1>
           <p className="text-sm text-zinc-500">
             {selectedClip
-              ? `${selectedClip.title} (${selectedClip.duration_sec.toFixed(1)}s, ${selectedClip.fps} FPS) · compare DeepLabV3+ vs YOLOv8s-seg live.`
+              ? `${selectedClip.title} (${selectedClip.duration_sec.toFixed(1)}s, ${selectedClip.fps} FPS) · compare DeepLabV3+, U-Net 4-Ch, and YOLOv8s-seg.`
               : "Pre-bundled road clips with synced segmentation telemetry."}
           </p>
         </div>
@@ -362,7 +372,9 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
           {clips.map((clip) => {
             const active = selectedClip?.id === clip.id;
             const clipPeak =
-              videoModel === "yolov8" && clip.models?.yolov8
+              videoModel === "multimodal" && clip.models?.multimodal
+                ? clip.models.multimodal.max_coverage_pct
+                : videoModel === "yolov8" && clip.models?.yolov8
                 ? clip.models.yolov8.max_coverage_pct
                 : clip.max_coverage_pct;
             return (
@@ -383,6 +395,8 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
                         active
                           ? isYolo
                             ? "text-amber-600"
+                            : isMultimodal
+                            ? "text-sky-600"
                             : "text-red-600"
                           : "text-zinc-400"
                       }`}
@@ -399,7 +413,15 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
                   <div className="font-semibold text-zinc-800">
                     {clip.duration_sec.toFixed(1)}s
                   </div>
-                  <div className={isYolo ? "text-amber-700" : "text-red-700"}>
+                  <div
+                    className={
+                      isYolo
+                        ? "text-amber-700"
+                        : isMultimodal
+                        ? "text-sky-700"
+                        : "text-red-700"
+                    }
+                  >
                     peak {clipPeak.toFixed(1)}%
                   </div>
                 </div>
@@ -410,38 +432,58 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
       )}
 
       {/* Pre-rendered Video Model Switcher Bar */}
-      <div className="flex flex-col gap-2.5 rounded-xl border border-zinc-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-700">
-          <Layers className="h-3.5 w-3.5 text-zinc-400" />
-          Video Playback Model
+      <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-xs font-semibold text-zinc-700">
+            <Layers className="h-3.5 w-3.5 text-zinc-400" />
+            Video Playback Model
+          </div>
+          <div className="grid grid-cols-1 gap-1 rounded-lg bg-zinc-100 p-1 sm:grid-cols-3 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => handleVideoModelSwitch("rgb")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                videoModel === "rgb"
+                  ? "bg-white text-zinc-900 shadow-sm"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-red-600" />
+              DeepLabV3+ (RGB)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleVideoModelSwitch("multimodal")}
+              disabled={!hasMultimodalTrack}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
+                videoModel === "multimodal"
+                  ? "bg-white text-zinc-900 shadow-sm"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-sky-600" />
+              U-Net 4-Ch (0-TDisp)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleVideoModelSwitch("yolov8")}
+              disabled={!hasYoloTrack}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
+                videoModel === "yolov8"
+                  ? "bg-white text-zinc-900 shadow-sm"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              YOLOv8s-seg (External)
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 sm:w-auto">
-          <button
-            type="button"
-            onClick={() => handleVideoModelSwitch("rgb")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              videoModel === "rgb"
-                ? "bg-white text-zinc-900 shadow-sm"
-                : "text-zinc-600 hover:text-zinc-900"
-            }`}
-          >
-            <span className="h-2 w-2 rounded-full bg-red-600" />
-            DeepLabV3+ (RGB)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleVideoModelSwitch("yolov8")}
-            disabled={!hasYoloTrack}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
-              videoModel === "yolov8"
-                ? "bg-white text-zinc-900 shadow-sm"
-                : "text-zinc-600 hover:text-zinc-900"
-            }`}
-          >
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            YOLOv8s-seg (External)
-          </button>
-        </div>
+        {isMultimodal && (
+          <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] text-sky-900">
+            Zero-padded <span className="font-mono font-semibold">TDisp_G</span> channel. These YouTube clips are monocular RGB videos without stereo depth maps, so channel 4 is filled with zeros for real-world ablation comparison.
+          </p>
+        )}
       </div>
 
       {/* Video Player Card */}
@@ -476,10 +518,16 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
               className={`pointer-events-none absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm ${
                 isYolo
                   ? "bg-amber-500/90 text-zinc-950"
+                  : isMultimodal
+                  ? "bg-sky-600/90 text-white"
                   : "bg-red-600/85 text-white"
               }`}
             >
-              {isYolo ? "YOLOv8s-seg Overlay" : "DeepLabV3+ Overlay"}
+              {isYolo
+                ? "YOLOv8s-seg Overlay"
+                : isMultimodal
+                ? "U-Net 4-Ch Overlay (0-TDisp)"
+                : "DeepLabV3+ Overlay"}
             </span>
             {activeFrame && (
               <span className="pointer-events-none absolute top-3 right-3 rounded bg-zinc-950/75 px-2 py-0.5 font-mono text-[11px] tabular-nums text-zinc-100 backdrop-blur-sm">
@@ -621,7 +669,7 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] text-zinc-500">
               <span>
-                {isYolo ? "YOLOv8s-seg" : "DeepLabV3+"} damage timeline (click anywhere to seek)
+                {activeModelName} damage timeline (click anywhere to seek)
               </span>
               <span className="font-mono text-[10px] text-zinc-400">
                 Dashed: Severe threshold (8%)
@@ -802,7 +850,7 @@ export function VideoInspector({ onRetryHealth }: VideoInspectorProps) {
         <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-zinc-900">
-              Full-Clip Summary · {isYolo ? "YOLOv8s-seg" : "DeepLabV3+"} ({telemetry.total_frames} frames · {telemetry.width}×{telemetry.height})
+              Full-Clip Summary · {activeModelName} ({telemetry.total_frames} frames · {telemetry.width}×{telemetry.height})
             </h2>
             <span className="font-mono text-[11px] text-zinc-400">
               Avg ONNX CPU: {telemetry.mean_infer_ms.toFixed(1)} ms/frame

@@ -64,6 +64,7 @@ export interface VideoDemoItem {
   telemetry_url: string;
   models?: {
     rgb?: VideoModelTrack;
+    multimodal?: VideoModelTrack;
     yolov8?: VideoModelTrack;
   };
 }

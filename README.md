@@ -220,13 +220,13 @@ To compare our semantic segmentation networks against a popular off-the-shelf in
 
 ### Behavior on Real-World Dashcam Clips
 
-| Clip | Format | Length | `DeepLabV3+` Peak | `YOLOv8s-seg` Peak |
-| --- | --- | :---: | :---: | :---: |
-| **Rangoon Road** | Landscape `640x360` | `40.2s` | `18.19%` (`4.94 MB`) | `17.67%` (`3.15 MB`) |
-| **Severe Pothole Road** | Landscape `854x480` | `28.4s` | `21.46%` (`12.38 MB`) | `42.03%` (`8.34 MB`) |
-| **Mumbai-Ahmedabad Hwy** | Portrait `480x854` | `8.3s` | `20.47%` (`2.05 MB`) | `61.91%` (`1.63 MB`) |
+| Clip | Format | Length | `DeepLabV3+` Peak | `U-Net 4-Ch (0-TDisp)` Peak | `YOLOv8s-seg` Peak |
+| --- | --- | :---: | :---: | :---: | :---: |
+| **Rangoon Road** | Landscape `640x360` | `40.2s` | `18.19%` (`4.94 MB`) | `3.20%` (`3.61 MB`, mean `1.10%`) | `17.67%` (`3.15 MB`) |
+| **Severe Pothole Road** | Landscape `854x480` | `28.4s` | `21.46%` (`12.38 MB`) | `2.47%` (`9.28 MB`, mean `0.58%`) | `42.03%` (`8.34 MB`) |
+| **Mumbai-Ahmedabad Hwy** | Portrait `480x854` | `8.3s` | `20.47%` (`2.05 MB`) | `4.08%` (`1.70 MB`, mean `0.76%`) | `61.91%` (`1.63 MB`) |
 
-Off-the-shelf `YOLOv8s-seg` fires strongly on wide street-level clips that resemble its training set, yet misses four out of five overhead stereo-rig Pothole-600 presets. That gap shows why domain-specific fine-tuning remains necessary for inspection hardware.
+Off-the-shelf `YOLOv8s-seg` fires strongly on wide street-level clips that resemble its training set, yet misses four out of five overhead stereo-rig Pothole-600 presets. Meanwhile, running `UNet_ResNet34_4Ch_RGB_TDispG` on monocular videos with a zero-padded fourth channel drops peak coverage sharply (`2.47%` to `4.08%` compared with `18.19%` to `21.46%` from RGB-only `DeepLabV3+`). That drop confirms how heavily the 4-channel model relies on real stereo disparity cues, which is why **RoadScan** pairs `DeepLabV3+` with standard phone photos and reserves `U-Net 4-Ch` for paired `RGB + TDisp_G` inputs.
 
 ---
 
@@ -288,7 +288,7 @@ Responses return `model`, `latency_ms`, `threshold`, `metrics` (`pothole_pixels`
 The interface uses a clean inspection layout (light neutral surface, crimson masks for semantic models, amber boxes for `YOLOv8s-seg`, `Plus Jakarta Sans` paired with `JetBrains Mono` tabular figures). Desktop uses a sticky top bar, while mobile switches to a fixed bottom tab bar.
 
 - **Image Lab** supports `DeepLabV3+ (RGB)`, `U-Net 4-Ch (+TDisp_G)`, and `YOLOv8s-seg (External)`. Includes drag-and-drop upload, direct mobile camera capture (`capture="environment"`), six Pothole-600 test presets, a draggable before/after split slider, overlay/mask/ground-truth views, threshold control (`0.10` to `0.90`), PNG export, and live browser-side `IoU`, `Dice`, `Precision`, and `Recall` scoring against ground truth.
-- **Video Inspector** bundles three road clips (landscape and portrait) with a live model toggle (`DeepLabV3+` vs. `YOLOv8s-seg`) that keeps playback timestamp intact. Includes `AI Overlay`, `Original`, and `Side-by-Side` modes, a clickable SVG damage-coverage timeline, clip severity breakdown bars, and an `Analyze Frame` button that runs live ONNX inference on the paused video frame using any of the three models.
+- **Video Inspector** bundles three road clips (landscape and portrait) with a live playback model toggle across all three models (`DeepLabV3+`, `U-Net 4-Ch (0-TDisp)`, and `YOLOv8s-seg`) that keeps playback timestamp intact, plus an explicit zero-disparity notice when inspecting the 4-channel model on monocular footage. Includes `AI Overlay`, `Original`, and `Side-by-Side` modes, a clickable SVG damage-coverage timeline color-coded per model, clip severity breakdown bars, and an `Analyze Frame` button that runs live ONNX inference on the paused video frame using any of the three models.
 - **Benchmarks** displays an interactive metric bar chart, a sortable table of all eight NB 05 entries, ONNX speedup comparisons, and academic credits.
 
 ---
@@ -304,7 +304,7 @@ The interface uses a clean inspection layout (light neutral surface, crimson mas
 roadscan-pothole600/
 ├── frontend/                              # Next.js 15 + Tailwind CSS v4 (Vercel Root Directory)
 │   ├── public/
-│   │   ├── demo/                          # 3 clips (raw, DeepLabV3+, YOLOv8s-seg, telemetry JSON)
+│   │   ├── demo/                          # 3 clips (raw, DeepLabV3+, U-Net 4-Ch, YOLOv8s-seg, JSON)
 │   │   └── samples/                       # 6 Pothole-600 triplets (rgb, tdisp, label)
 │   └── src/
 │       ├── app/                           # layout.tsx, globals.css, page.tsx
@@ -320,6 +320,7 @@ roadscan-pothole600/
 │   ├── export_to_onnx.py                  # Export PyTorch checkpoints to ONNX
 │   ├── prepare_test_samples.py            # Curate 6 Pothole-600 presets
 │   ├── process_video_demo.py              # Batch DeepLabV3+ H.264 video + JSON pipeline
+│   ├── process_video_unet4ch.py           # Batch U-Net 4-Ch (0-TDisp) H.264 video + JSON pipeline
 │   ├── process_video_yolov8.py            # Batch YOLOv8s-seg H.264 video + JSON pipeline
 │   └── build_en_diagrams.py               # Generate English draw.io and PNG diagrams
 ├── notebooks/                             # 7 executed notebooks (NB 00 to NB 06)
