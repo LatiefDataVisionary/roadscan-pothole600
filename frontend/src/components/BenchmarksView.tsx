@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpDown, Cpu, Database, Layers } from "lucide-react";
+import { ArrowUpDown, Cpu, Database, ExternalLink, Layers } from "lucide-react";
 import { BENCHMARK_MODELS, ONNX_DEPLOYMENT_STATS, TEAM_MEMBERS } from "@/lib/data";
 
 type SortKey = "testIoU" | "testDice" | "testPrecision" | "testRecall" | "paramsM";
@@ -40,7 +40,16 @@ export function BenchmarksView() {
           Research Benchmarks
         </h1>
         <p className="text-sm text-zinc-500">
-          Quantitative evaluation across 6 architectures and 2 soft-voting ensembles on the official Pothole-600 test partition (180 triplets).
+          Quantitative evaluation across 6 architectures and 2 soft-voting ensembles on the official{" "}
+          <a
+            href="https://sites.google.com/view/pothole-600/dataset"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900"
+          >
+            Pothole-600
+          </a>{" "}
+          test partition (180 triplets).
         </p>
       </div>
 
@@ -308,7 +317,7 @@ export function BenchmarksView() {
       </div>
 
       {/* Team & Academic Attribution */}
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-zinc-900">
@@ -317,8 +326,16 @@ export function BenchmarksView() {
             <p className="mt-0.5 text-xs text-zinc-500">
               Program Studi Sains Data · Fakultas Sains &amp; Teknologi · Convolutional Neural Network (2026)
             </p>
-            <p className="mt-1 font-mono text-[11px] text-zinc-400">
-              Model Repo: latief18/pothole600-onnx-segmentation
+            <p className="mt-1 font-mono text-[11px] text-zinc-500">
+              Model Repo:{" "}
+              <a
+                href="https://huggingface.co/latief18/pothole600-onnx-segmentation"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900"
+              >
+                latief18/pothole600-onnx-segmentation
+              </a>
             </p>
           </div>
           <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-x-6">
@@ -329,6 +346,52 @@ export function BenchmarksView() {
                   ({member.npm})
                 </span>
               </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Clickable Dataset, Code & Model Links */}
+        <div className="border-t border-zinc-100 pt-3.5">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            Dataset, Source Code &amp; Model Links
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              {
+                label: "Pothole-600 Official Dataset",
+                href: "https://sites.google.com/view/pothole-600/dataset",
+              },
+              {
+                label: "Pothole-600 GitHub Mirror",
+                href: "https://github.com/large-road-damage-datalake/pothole600-segmentation",
+              },
+              {
+                label: "GitHub Repository",
+                href: "https://github.com/LatiefDataVisionary/roadscan-pothole600",
+              },
+              {
+                label: "Hugging Face Model Hub",
+                href: "https://huggingface.co/latief18/pothole600-onnx-segmentation",
+              },
+              {
+                label: "Hugging Face API Space",
+                href: "https://latief18-roadscan-pothole600-api.hf.space/health",
+              },
+              {
+                label: "YOLOv8s-seg Weights",
+                href: "https://huggingface.co/keremberke/yolov8s-pothole-segmentation",
+              },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-white hover:text-zinc-900"
+              >
+                {item.label}
+                <ExternalLink className="h-3 w-3 text-zinc-400" />
+              </a>
             ))}
           </div>
         </div>

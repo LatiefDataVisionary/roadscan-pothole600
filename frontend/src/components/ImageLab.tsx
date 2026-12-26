@@ -296,11 +296,24 @@ export function ImageLab({ apiOnline, onRetryHealth }: ImageLabProps) {
               </button>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-zinc-500">
-              {modelMode === "rgb"
-                ? "Semantic segmentation optimized for standard road photos & phone cameras (31.08 MB ONNX, Test IoU 0.7289)."
-                : modelMode === "multimodal"
-                ? "Top single Pothole-600 model combining RGB + stereo TDisp_G depth cues (93.23 MB ONNX, Test IoU 0.7953)."
-                : "External comparison model (keremberke/yolov8s-pothole-segmentation, instance masks + boxes, amber overlay). Default conf 0.25."}
+              {modelMode === "rgb" ? (
+                "Semantic segmentation optimized for standard road photos & phone cameras (31.08 MB ONNX, Test IoU 0.7289)."
+              ) : modelMode === "multimodal" ? (
+                "Top single Pothole-600 model combining RGB + stereo TDisp_G depth cues (93.23 MB ONNX, Test IoU 0.7953)."
+              ) : (
+                <>
+                  External comparison model (
+                  <a
+                    href="https://huggingface.co/keremberke/yolov8s-pothole-segmentation"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900"
+                  >
+                    keremberke/yolov8s-pothole-segmentation
+                  </a>
+                  , instance masks + boxes, amber overlay). Default conf 0.25.
+                </>
+              )}
             </p>
           </div>
 

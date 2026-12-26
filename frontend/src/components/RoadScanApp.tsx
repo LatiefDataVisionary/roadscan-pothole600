@@ -131,13 +131,46 @@ export function RoadScanApp() {
 
       {/* Desktop Footer */}
       <footer className="hidden border-t border-zinc-200 bg-white md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 text-[11px] text-zinc-500">
-          <span>
-            RoadScan · Pothole-600 Semantic Segmentation · Universitas Teknologi Yogyakarta (2026)
-          </span>
-          <span className="font-mono text-zinc-400">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-[11px] text-zinc-500">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>
+              RoadScan ·{" "}
+              <a
+                href="https://sites.google.com/view/pothole-600/dataset"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900"
+              >
+                Pothole-600
+              </a>{" "}
+              · Universitas Teknologi Yogyakarta (2026)
+            </span>
+            <span className="text-zinc-300">|</span>
+            <a
+              href="https://github.com/LatiefDataVisionary/roadscan-pothole600"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://huggingface.co/latief18/pothole600-onnx-segmentation"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2"
+            >
+              HF Models
+            </a>
+          </div>
+          <a
+            href={`${displayApiUrl}/health`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-zinc-400 underline decoration-zinc-200 underline-offset-2 hover:text-zinc-800"
+          >
             Endpoint: {displayApiUrl}
-          </span>
+          </a>
         </div>
       </footer>
 
